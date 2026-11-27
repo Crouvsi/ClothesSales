@@ -23,10 +23,16 @@ import java.util.List;
 public class JwtFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final UserRepository userRepository;
+    private final TokenDenylistService tokenDenylist;
 
-    public JwtFilter(JwtService jwtService, UserRepository userRepository) {
+    public JwtFilter(
+            JwtService jwtService,
+            UserRepository userRepository,
+            TokenDenylistService tokenDenylist
+    ) {
         this.jwtService = jwtService;
         this.userRepository = userRepository;
+        this.tokenDenylist = tokenDenylist;
     }
 
     @Override
@@ -41,6 +47,11 @@ public class JwtFilter extends OncePerRequestFilter {
         }
 
         String token = authorization.substring(7);
+        if (tokenDenylist.isRevoked(token)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         try {
             String email = jwtService.extractEmail(token);
             User user = userRepository.findByEmail(email).orElse(null);

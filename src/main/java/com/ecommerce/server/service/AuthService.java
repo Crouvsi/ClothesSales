@@ -6,6 +6,7 @@ import com.ecommerce.server.dto.auth.RegisterRequest;
 import com.ecommerce.server.entity.User;
 import com.ecommerce.server.repository.UserRepository;
 import com.ecommerce.server.security.JwtService;
+import com.ecommerce.server.security.TokenDenylistService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -17,15 +18,18 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final TokenDenylistService tokenDenylist;
 
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService
+            JwtService jwtService,
+            TokenDenylistService tokenDenylist
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.tokenDenylist = tokenDenylist;
     }
 
     public AuthResponse register(RegisterRequest request) {
@@ -65,6 +69,10 @@ public class AuthService {
         }
 
         return createResponse(user);
+    }
+
+    public void logout(String token) {
+        tokenDenylist.revoke(token, jwtService.remainingTtl(token));
     }
 
     private AuthResponse createResponse(User user) {
