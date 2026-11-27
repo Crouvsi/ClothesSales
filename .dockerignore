@@ -1,0 +1,9 @@
+.git
+.gitignore
+.idea
+.mvn
+target
+scripts
+*.md
+e-commerce.db
+migration.sql

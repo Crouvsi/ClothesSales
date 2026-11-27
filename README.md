@@ -1,40 +1,45 @@
 # Clothes Sales
 
 A demo e-commerce REST API written in Java with Spring Boot. It uses **PostgreSQL** as its
-production database and **Redis** to store revoked JWTs. Both run as Docker containers via the
-included Compose file; tests use an in-memory H2 database in PostgreSQL compatibility mode.
+production database and **Redis** to store revoked JWTs. The app and both backing services run as
+Docker containers via the included Compose file; tests use an in-memory H2 database in PostgreSQL
+compatibility mode.
 
 ## Requirements
 
-- Java 17 or newer
-- Docker (for the included PostgreSQL and Redis containers), or local PostgreSQL 14+ and Redis 7+
-- Maven, or the Maven wrapper included in this repository (`mvnw` / `mvnw.cmd`)
+- Docker with Compose to run the whole stack (Spring Boot app, PostgreSQL, and Redis)
+- Java 17 and Maven (or the included wrapper) only for running the app locally outside Docker
 
-## Start PostgreSQL and Redis
-
-With Docker:
+## Start the whole stack
 
 ```bash
-docker compose up -d
+docker compose up --build
 ```
 
-This starts:
+This builds the Spring Boot image and starts:
 
+- The API on `localhost:8080`
 - PostgreSQL on `localhost:5432` with database `clothes_sales`, user `postgres`, and password `postgres`.
 - Redis on `localhost:6379` with AOF persistence enabled.
 
-Both use named Docker volumes so data survives container restarts. Alternatively, run your own
-PostgreSQL and Redis servers and override the connection settings below.
+The app waits for PostgreSQL and Redis to pass their health checks before starting. PostgreSQL and
+Redis use named Docker volumes so data survives container restarts. Stop everything with
+`docker compose down` (add `-v` to also remove the volumes).
 
-## Run the application
+## Run the application locally (optional)
+
+If you prefer to run the app outside Docker, start only the backing services and run the app with
+Maven:
 
 ```bash
+docker compose up -d db redis
 ./mvnw spring-boot:run     # Windows: mvnw.cmd spring-boot:run
 ```
 
 Hibernate creates or updates the schema on startup (`spring.jpa.hibernate.ddl-auto=update`).
 
-Configuration can be overridden with environment variables:
+Configuration can be overridden with environment variables. When running under Compose,
+`POSTGRES_URL` and `REDIS_HOST` are set to the Compose service names (`db` and `redis`):
 
 | Variable | Default | Description |
 | --- | --- | --- |
