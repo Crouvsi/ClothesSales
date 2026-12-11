@@ -10,6 +10,10 @@ RUN mvn -B --no-transfer-progress -DskipTests dependency:go-offline
 COPY src ./src
 RUN mvn -B --no-transfer-progress -DskipTests package
 
+# Test-only stage: run the JUnit suite inside the container.
+FROM build AS test
+ENTRYPOINT ["mvn", "-B", "--no-transfer-progress", "test"]
+
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 

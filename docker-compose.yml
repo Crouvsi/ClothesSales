@@ -52,6 +52,21 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # One-shot integration-test target. Tests use the in-memory H2 database, so
+  # they do not need the db or redis services.
+  # Run with: docker compose --profile test run --rm --build tests
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: test
+    image: clothes-sales-tests:latest
+    profiles:
+      - test
+    environment:
+      APP_JWT_SECRET: ${APP_JWT_SECRET:-change-this-development-secret-key-to-a-long-random-value-123456789}
+    restart: "no"
+
 volumes:
   clothes-sales-postgres-data:
   clothes-sales-redis-data:

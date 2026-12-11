@@ -68,6 +68,19 @@ a warning is logged.
 No external services are needed: `src/test/resources/application.properties` configures an
 in-memory H2 database, and the tests do not call Redis.
 
+The integration suite (`ApiIntegrationTest`) exercises registration/login, protected endpoints,
+brand/category CRUD, product CRUD, and `/api/products/search` filtering by query, category, and
+brand. It asserts both status codes and response bodies.
+
+To run the same tests in a container, use the dedicated Compose test target:
+
+```bash
+docker compose --profile test run --rm --build tests
+```
+
+The `tests` service builds the `test` stage from the `Dockerfile` and runs `mvn test` against the
+in-memory H2 database, so PostgreSQL and Redis do not need to be running.
+
 ## Migrate data from the legacy SQLite file
 
 `e-commerce.db` is the old SQLite database kept for migration purposes. To export its data
